@@ -20,15 +20,39 @@ This project demonstrates how **AI agents can operate safely within real-world f
 
 ## 🎯 Problem Statement
 
-AI agents are becoming powerful — but **who controls them?**
+Modern payment SDKs like the PayPal Payouts Python SDK provide powerful capabilities to execute payouts programmatically. However, they primarily focus on **execution**, not **secure, user-aware authorization**.
 
-Without proper safeguards:
+This creates critical gaps when integrating with AI agents or automated systems:
 
-- Agents may execute high-risk actions
-- Users may not understand permissions
-- Systems lack accountability
+* No built-in **user-level permission boundaries**
+* No **risk-based execution controls**
+* No **step-up authentication for high-stakes actions**
+* Limited visibility into **who authorized what and why**
 
-👉 This project solves that by building a **secure, permission-aware AI agent system**.
+As AI agents become capable of performing real-world financial actions, these gaps introduce serious risks:
+
+* Unauthorized transactions
+* Lack of user control
+* Poor auditability
+
+---
+
+## 💡 Our Solution
+
+The Secure PayPal Payout Agent extends traditional payout capabilities by introducing a **secure execution layer powered by Auth0**.
+
+It transforms simple API-based payouts into a **permission-aware, risk-sensitive, and auditable AI agent system**, where:
+
+* Every action is **authorized via scoped tokens**
+* High-risk operations require **step-up authentication**
+* Users retain **full visibility and control**
+* All actions are **logged and traceable**
+
+---
+
+> Instead of asking *"Can this API execute a payout?"*
+> We ask:
+> **"Should this agent be allowed to execute this action right now?"**
 
 ---
 
