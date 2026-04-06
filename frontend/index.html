@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI PayPal Payout Agent</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { 
+        font-family: 'Segoe UI', Arial, sans-serif; 
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+      }
+      .container { max-width: 800px; margin: 0 auto; }
+      
+      .card {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        margin: 16px 0;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      }
+      
+      h1 { color: #333; margin: 0 0 20px 0; text-align: center; }
+      h2 { color: #555; margin: 0 0 15px 0; font-size: 18px; }
+      h3 { color: #666; margin: 0 0 10px 0; font-size: 14px; }
+      
+      .header-card {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        text-align: center;
+      }
+      .header-card h1 { color: white; }
+      .header-card p { opacity: 0.9; margin: 10px 0 0 0; }
+      
+      button {
+        padding: 12px 24px;
+        font-size: 16px;
+        cursor: pointer;
+        border: none;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        font-weight: 600;
+      }
+      button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+      button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+      
+      .btn-login { background: #eb5424; color: white; }
+      .btn-logout { background: #6c757d; color: white; }
+      .btn-execute { background: #28a745; color: white; }
+      .btn-approve { background: #ffc107; color: #333; }
+      .btn-logs { background: #17a2b8; color: white; }
+      
+      input, textarea {
+        width: 100%;
+        padding: 12px 16px;
+        font-size: 16px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        transition: border-color 0.3s;
+        font-family: inherit;
+      }
+      input:focus, textarea:focus { outline: none; border-color: #667eea; }
+      
+      .badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .badge-success { background: #d4edda; color: #155724; }
+      .badge-warning { background: #fff3cd; color: #856404; }
+      .badge-danger { background: #f8d7da; color: #721c24; }
+      .badge-info { background: #d1ecf1; color: #0c5460; }
+      
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .status-dot.green { background: #28a745; }
+      .status-dot.yellow { background: #ffc107; }
+      .status-dot.red { background: #dc3545; }
+      
+      .loading { text-align: center; padding: 40px; color: #666; }
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      
+      .result { background: #f8f9fa; padding: 16px; border-radius: 8px; margin-top: 15px; }
+      .result-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #dee2e6; }
+      .result-item:last-child { border-bottom: none; }
+      .result-label { font-weight: 600; color: #555; }
+      .result-value { color: #333; }
+      
+      .risk-indicator {
+        padding: 16px;
+        border-radius: 8px;
+        text-align: center;
+        margin: 15px 0;
+      }
+      .risk-low { background: #d4edda; color: #155724; }
+      .risk-medium { background: #fff3cd; color: #856404; }
+      .risk-high { background: #f8d7da; color: #721c24; }
+      
+      .audit-log {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 16px;
+        border-radius: 8px;
+        font-family: 'Consolas', monospace;
+        font-size: 13px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      .log-entry { padding: 4px 0; border-bottom: 1px solid #333; }
+      .log-timestamp { color: #858585; }
+      .log-action { color: #569cd6; }
+      .log-success { color: #4ec9b0; }
+      .log-warning { color: #dcdcaa; }
+      .log-error { color: #f14c4c; }
+      
+      .ai-reasoning {
+        background: #f0f4ff;
+        border-left: 4px solid #667eea;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 0 8px 8px 0;
+        font-size: 14px;
+      }
+      .ai-reasoning-title { font-weight: 600; color: #667eea; margin-bottom: 8px; }
+      .ai-reasoning-item { padding: 4px 0; color: #555; }
+      
+      .confirmation-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+      .modal-content {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 400px;
+        width: 90%;
+      }
+      
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      
+      .hidden { display: none; }
+    </style>
+    <script src="https://cdn.auth0.com/js/auth0-spa-js/2.0/auth0-spa-js.production.js"></script>
+  </head>
+  <body>
+    <div id="app" class="container"></div>
+    <div id="modal" class="confirmation-modal hidden"></div>
+
+    <script>
+      // ===== TOKEN VAULT PATTERN =====
+      let auth0Client = null;
+      let token = null;          // Stored in memory ONLY
+      let user = null;
+      let permissions = [];
+      
+      // ===== AUDIT LOG =====
+      const auditLog = [];
+
+      function addLog(action, details, type = 'info') {
+        const entry = {
+          timestamp: new Date().toISOString(),
+          action,
+          details,
+          type
+        };
+        auditLog.unshift(entry);
+        if (auditLog.length > 50) auditLog.pop();
+        renderAuditLog();
+      }
+
+      // ===== UI RENDERERS =====
+      function renderLoading(message) {
+        document.getElementById('app').innerHTML = `
+          <div class="card">
+            <div class="loading">
+              <div class="spinner"></div>
+              <p>${message}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderLogin() {
+        document.getElementById('app').innerHTML = `
+          <div class="card header-card">
+            <h1>AI PayPal Payout Agent</h1>
+            <p>Secure • Intelligent • Auditable</p>
+          </div>
+          <div class="card" style="text-align: center;">
+            <h2>Authentication Required</h2>
+            <p>Please login to access the payout system.</p>
+            <button class="btn-login" onclick="login()">Login with Auth0</button>
+          </div>
+        `;
+      }
+
+      function renderDashboard() {
+        const email = user?.email || 'Unknown';
+        const name = user?.name || email;
+        
+        document.getElementById('app').innerHTML = `
+          <div class="card header-card">
+            <h1>AI PayPal Payout Agent</h1>
+            <p>Secure • Intelligent • Auditable</p>
+          </div>
+          
+          <!-- User Profile -->
+          <div class="card">
+            <h2>👤 User Profile</h2>
+            <div class="result">
+              <div class="result-item">
+                <span class="result-label">Logged in as</span>
+                <span class="result-value">${name}</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Email</span>
+                <span class="result-value">${email}</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Security Status -->
+          <div class="card">
+            <h2>🔐 Security Status</h2>
+            <div class="two-col">
+              <div class="status-indicator">
+                <div class="status-dot green"></div>
+                <span>Token: Secured in memory</span>
+              </div>
+              <div>
+                ${permissions.includes('execute:payout') 
+                  ? '<span class="badge badge-success">✓ execute:payout</span>' 
+                  : '<span class="badge badge-danger">✗ No permissions</span>'}
+              </div>
+            </div>
+          </div>
+          
+          <!-- Payout Command -->
+          <div class="card">
+            <h2>💸 Execute Payout</h2>
+            <textarea id="userInput" rows="3" placeholder="Enter command: Send $50 to john@email.com">Send $50 to john@email.com</textarea>
+            <button class="btn-execute" onclick="analyzeAndPreview()">Analyze Command</button>
+          </div>
+          
+          <!-- AI Reasoning (hidden initially) -->
+          <div id="aiReasoning" class="card hidden">
+            <h2>🤖 AI Reasoning</h2>
+            <div id="reasoningContent" class="ai-reasoning"></div>
+          </div>
+          
+          <!-- Risk Assessment (hidden initially) -->
+          <div id="riskAssessment" class="card hidden">
+            <h2>⚠️ Risk Assessment</h2>
+            <div id="riskIndicator" class="risk-indicator"></div>
+            <div id="riskDetails" class="result"></div>
+          </div>
+          
+          <!-- Action Buttons (hidden initially) -->
+          <div id="actionButtons" class="card hidden">
+            <button id="executeBtn" class="btn-execute" onclick="executePayout()">Execute Payout</button>
+            <button class="btn-logs" onclick="showLogs()">View Audit Logs</button>
+          </div>
+          
+          <!-- Result -->
+          <div id="resultCard" class="card hidden">
+            <h2>📋 Result</h2>
+            <div id="resultContent" class="result"></div>
+          </div>
+          
+          <!-- Audit Log -->
+          <div id="auditLogCard" class="card hidden">
+            <h2>📜 Audit Log</h2>
+            <div id="auditLogContent" class="audit-log"></div>
+          </div>
+          
+          <!-- Logout -->
+          <div class="card" style="text-align: center;">
+            <button class="btn-logout" onclick="logout()">Logout</button>
+          </div>
+        `;
+        
+        addLog('User logged in', email, 'success');
+      }
+
+      function renderAuditLog() {
+        const logContent = document.getElementById('auditLogContent');
+        if (!logContent) return;
+        
+        logContent.innerHTML = auditLog.map(entry => `
+          <div class="log-entry">
+            <span class="log-timestamp">${entry.timestamp.split('T')[1].split('.')[0]}</span>
+            <span class="log-${entry.type}">[${entry.action}]</span>
+            <span>${entry.details}</span>
+          </div>
+        `).join('');
+      }
+
+      // ===== AUTH FUNCTIONS =====
+      async function init() {
+        renderLoading('Initializing Auth0...');
+        
+        try {
+          console.log('Creating Auth0 client...');
+          auth0Client = await auth0.createAuth0Client({
+            domain: 'dev-0n8uewx213qiqko8.us.auth0.com',
+            clientId: '72QdUvn3C11H6ja7wyyKcMyDk3wxHT6P',
+            authorizationParams: {
+              redirect_uri: window.location.origin,
+              audience: 'https://auth-agent.joshua',
+              scope: 'openid profile email execute:payout'
+            },
+            cacheLocation: 'memory' // Token vault pattern
+          });
+          console.log('Auth0 client created');
+
+          // Handle redirect
+          if (window.location.search.includes('code=')) {
+            renderLoading('Processing login...');
+            await auth0Client.handleRedirectCallback();
+            window.history.replaceState({}, document.title, '/');
+          }
+
+          const isAuth = await auth0Client.isAuthenticated();
+          
+          if (isAuth) {
+            token = await auth0Client.getTokenSilently();
+            console.log('Token acquired:', token.substring(0, 20) + '...');
+            
+            user = await auth0Client.getUser();
+            permissions = (token.split('.')[1]);
+            try {
+              const payload = JSON.parse(atob(token.split('.')[1]));
+              permissions = (payload.scope || '').split(' ');
+            } catch (e) {}
+            
+            addLog('Token acquired', 'JWT stored in memory', 'success');
+            renderDashboard();
+          } else {
+            renderLogin();
+          }
+        } catch (e) {
+          console.error('Auth error:', e);
+          addLog('Auth failed', e.message, 'error');
+          renderLogin();
+        }
+      }
+
+      async function login() {
+        addLog('Login', 'Redirecting to Auth0...', 'info');
+        await auth0Client.loginWithRedirect();
+      }
+
+      function logout() {
+        addLog('Logout', user?.email || 'User', 'warning');
+        token = null;
+        user = null;
+        auth0Client.logout({ logoutParams: { returnTo: window.location.origin } });
+      }
+
+      // ===== AI AGENT =====
+      function analyzeCommand(input) {
+        const log = [];
+        const lower = input.toLowerCase();
+        
+        log.push({ text: `Input: "${input}"`, type: 'info' });
+        
+        // Detect intent
+        if (lower.includes('pay') || lower.includes('send') || lower.includes('transfer')) {
+          log.push({ text: 'Intent: PAYOUT detected', type: 'success' });
+          
+          // Extract amount
+          const amountMatch = input.match(/\$?(\d+\.?\d*)/);
+          const amount = amountMatch ? amountMatch[1] : null;
+          
+          if (amount) {
+            log.push({ text: `Amount extracted: $${amount}`, type: 'success' });
+          } else {
+            log.push({ text: 'Amount: NOT FOUND', type: 'error' });
+          }
+          
+          // Extract email
+          const emailMatch = input.match(/[\w.-]+@[\w.-]+\.\w+/);
+          const email = emailMatch ? emailMatch[0] : null;
+          
+          if (email) {
+            log.push({ text: `Receiver extracted: ${email}`, type: 'success' });
+          } else {
+            log.push({ text: 'Receiver: NOT FOUND', type: 'error' });
+          }
+          
+          return {
+            valid: amount && email,
+            amount,
+            email,
+            reasoning: log
+          };
+        }
+        
+        log.push({ text: 'Intent: UNKNOWN', type: 'error' });
+        return { valid: false, reasoning: log };
+      }
+
+      function classifyRisk(amount) {
+        const amt = parseFloat(amount);
+        if (amt < 50) return { level: 'LOW', color: 'risk-low', mfa: false, confirm: false };
+        if (amt <= 100) return { level: 'MEDIUM', color: 'risk-medium', mfa: false, confirm: true };
+        return { level: 'HIGH', color: 'risk-high', mfa: true, confirm: true };
+      }
+
+      function analyzeAndPreview() {
+        const input = document.getElementById('userInput').value;
+        
+        // AI Analysis
+        const analysis = analyzeCommand(input);
+        
+        // Show AI reasoning
+        const aiDiv = document.getElementById('aiReasoning');
+        const reasoningContent = document.getElementById('reasoningContent');
+        aiDiv.classList.remove('hidden');
+        reasoningContent.innerHTML = analysis.reasoning.map(item => 
+          `<div class="ai-reasoning-item">${item.text}</div>`
+        ).join('');
+        
+        if (!analysis.valid) {
+          addLog('Parse failed', 'Invalid command format', 'error');
+          return;
+        }
+        
+        // Risk Classification
+        const risk = classifyRisk(analysis.amount);
+        
+        // Show risk
+        const riskDiv = document.getElementById('riskAssessment');
+        const riskIndicator = document.getElementById('riskIndicator');
+        const riskDetails = document.getElementById('riskDetails');
+        
+        riskDiv.classList.remove('hidden');
+        riskIndicator.className = `risk-indicator ${risk.color}`;
+        riskIndicator.innerHTML = `
+          <strong>Risk Level: ${risk.level}</strong>
+          ${risk.confirm ? '<br>Confirmation required' : ''}
+          ${risk.mfa ? '<br>MFA step-up required' : ''}
+        `;
+        riskDetails.innerHTML = `
+          <div class="result-item">
+            <span class="result-label">Amount</span>
+            <span class="result-value">$${analysis.amount}</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Receiver</span>
+            <span class="result-value">${analysis.email}</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">MFA Required</span>
+            <span class="result-value">${risk.mfa ? 'Yes ⚠️' : 'No'}</span>
+          </div>
+        `;
+        
+        // Show action buttons
+        const actionDiv = document.getElementById('actionButtons');
+        const executeBtn = document.getElementById('executeBtn');
+        actionDiv.classList.remove('hidden');
+        
+        // Store for execution
+        executeBtn.dataset.amount = analysis.amount;
+        executeBtn.dataset.email = analysis.email;
+        executeBtn.dataset.mfa = risk.mfa;
+        
+        addLog('Command analyzed', `$${analysis.amount} to ${analysis.email}`, 'info');
+      }
+
+      // ===== PAYOUT EXECUTION =====
+      async function executePayout() {
+        const btn = document.getElementById('executeBtn');
+        const amount = btn.dataset.amount;
+        const email = btn.dataset.email;
+        const mfaRequired = btn.dataset.mfa === 'true';
+        
+        if (mfaRequired) {
+          showConfirmationModal(amount, email);
+          return;
+        }
+        
+        await callPayoutAPI(amount, email, null);
+      }
+
+      async function confirmWithMFA() {
+        const mfaToken = document.getElementById('mfaInput').value;
+        if (mfaToken !== 'valid_token') {
+          addLog('MFA failed', 'Invalid token', 'error');
+          return;
+        }
+        
+        closeModal();
+        
+        const btn = document.getElementById('executeBtn');
+        const amount = btn.dataset.amount;
+        const email = btn.dataset.email;
+        
+        await callPayoutAPI(amount, email, mfaToken);
+      }
+
+      async function callPayoutAPI(amount, email, mfaToken) {
+        const resultCard = document.getElementById('resultCard');
+        const resultContent = document.getElementById('resultContent');
+        
+        resultCard.classList.remove('hidden');
+        resultContent.innerHTML = '<p>Processing...</p>';
+        
+        addLog('Executing payout', `$${amount} to ${email}`, 'info');
+        
+        try {
+          const headers = {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          };
+          
+          const body = {
+            user_input: `Pay $${amount} to ${email}`,
+            user_role: 'admin'
+          };
+          
+          if (mfaToken) {
+            body.mfa_token = mfaToken;
+          }
+          
+          const response = await fetch('http://localhost:8000/payout', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(body)
+          });
+          
+          const data = await response.json();
+          console.log('API Response:', data);
+          
+          if (!response.ok) {
+            resultContent.innerHTML = `
+              <div style="color: #dc3545;">
+                <strong>Error:</strong> ${data.error || data.detail || 'Unknown error'}
+              </div>
+            `;
+            addLog('Payout failed', data.error || data.detail, 'error');
+          } else {
+            const statusClass = data.status === 'SUCCESS' ? 'badge-success' : 'badge-warning';
+            resultContent.innerHTML = `
+              <div class="result-item">
+                <span class="result-label">Message</span>
+                <span class="result-value">${data.message}</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Risk Level</span>
+                <span class="result-value">${data.risk_level}</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Status</span>
+                <span class="badge ${statusClass}">${data.status}</span>
+              </div>
+            `;
+            addLog('Payout executed', `Status: ${data.status}`, 'success');
+          }
+        } catch (e) {
+          resultContent.innerHTML = `<div style="color: #dc3545;">Network Error: ${e.message}</div>`;
+          addLog('Network error', e.message, 'error');
+        }
+      }
+
+      function showConfirmationModal(amount, email) {
+        const modal = document.getElementById('modal');
+        modal.classList.remove('hidden');
+        modal.innerHTML = `
+          <div class="modal-content">
+            <h2>⚠️ High-Risk Transaction</h2>
+            <p>You are about to send <strong>$${amount}</strong> to <strong>${email}</strong></p>
+            <p>This requires MFA verification.</p>
+            <input type="text" id="mfaInput" placeholder="Enter MFA token (use: valid_token)">
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+              <button class="btn-approve" onclick="confirmWithMFA()">Verify & Send</button>
+              <button class="btn-logout" onclick="closeModal()">Cancel</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function closeModal() {
+        document.getElementById('modal').classList.add('hidden');
+      }
+
+      function showLogs() {
+        const logCard = document.getElementById('auditLogCard');
+        logCard.classList.toggle('hidden');
+      }
+
+      // Initialize
+      init();
+    </script>
+  </body>
+</html>

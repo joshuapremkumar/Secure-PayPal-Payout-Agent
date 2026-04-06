@@ -1,258 +1,348 @@
-# PayPal Payouts API SDK for Python
+# 🚀 Secure PayPal Payout Agent
 
-![PayPal Developer](homepage.jpg)
+### AI-Powered, Risk-Aware, Auth0-Secured Financial Agent
 
-__Welcome to PayPal Python SDK__. This repository contains PayPal's Python SDK and samples for [v1/payments/payouts](https://developer.paypal.com/docs/api/payments.payouts-batch/v1/) APIs.
+---
 
-This is a part of the next major PayPal SDK. It includes a simplified interface to only provide simple model objects and blueprints for HTTP calls. This repo currently contains functionality for PayPal Payouts APIs which includes [Payouts](https://developer.paypal.com/docs/api/payments.payouts-batch/v1/).
+## 🧠 Overview
 
-Please refer to the [PayPal Payouts Integration Guide](https://developer.paypal.com/docs/payouts/) for more information. Also refer to [Setup your SDK](https://developer.paypal.com/docs/payouts/reference/setup-sdk) for additional information about setting up the SDK's.
+**Secure PayPal Payout Agent** is a full-stack AI-driven system that enables users to execute financial payouts using natural language — while enforcing strict authorization, risk controls, and auditability.
 
-## Prerequisites
+This project demonstrates how **AI agents can operate safely within real-world financial systems** using:
 
-Python 2.0+ or Python 3.0+
+* 🔐 Auth0 Token-based Authorization
+* 🎯 Role-Based Access Control (RBAC)
+* ⚠️ Risk-Aware Decision Engine
+* 🔑 Step-up Authentication (MFA simulation)
+* 📊 Audit Logging & Observability
 
-An environment which supports TLS 1.2 (see the TLS-update site for more information)
+---
 
-## Requirements
+## 🎯 Problem Statement
 
-PayPalHttp can be found at https://pypi.org/project/paypalhttp/
+AI agents are becoming powerful — but **who controls them?**
 
-## Usage
+Without proper safeguards:
 
-### Binaries
+- Agents may execute high-risk actions
+- Users may not understand permissions
+- Systems lack accountability
 
-It is not mandatory to fork this repository for using the PayPal SDK. You can refer [PayPal Payouts SDK](https://developer.paypal.com/docs/payouts/reference/setup-sdk/#install-the-sdk) for configuring and working with SDK without forking this code.
+👉 This project solves that by building a **secure, permission-aware AI agent system**.
 
-For contributing or referring the samples, You can fork/refer this repository. 
+---
 
-### Setting up credentials
-Get client ID and client secret by going to https://developer.paypal.com/developer/applications and generating a REST API app. Get <b>Client ID</b> and <b>Secret</b> from there.
+## 💡 Key Features
 
-```python
-from paypalpayoutssdk.core import PayPalHttpClient, SandboxEnvironment
+### 🤖 AI Agent Layer
 
+- Interprets natural language commands
+  - *Example:* `Send $100 to john@gmail.com`
+- Extracts:
+  - Amount
+  - Recipient
+- Simulates reasoning for transparency
 
-# Creating Access Token for Sandbox
-client_id = "<<PAYPAL-CLIENT-ID>>"
-client_secret = "<<PAYPAL-CLIENT-SECRET>>"
-# Creating an environment
-environment = SandboxEnvironment(client_id=client_id, client_secret=client_secret)
-client = PayPalHttpClient(environment)
+---
+
+### 🔐 Security Model (Core Highlight)
+
+- Auth0-based authentication
+- JWT token validation (backend)
+- Scope-based authorization (`execute:payout`)
+- **Token Vault Pattern**: No token storage (in-memory only)
+
+✅ Prevents unauthorized execution
+✅ Enforces explicit permission boundaries
+
+---
+
+### ⚠️ Risk Engine
+
+| Amount   | Risk Level | Action           |
+| -------- | ---------- | ---------------- |
+| < $50    | LOW        | Execute directly |
+| $50–$100 | MEDIUM     | Monitor          |
+| > $100   | HIGH       | Require approval  |
+
+---
+
+### 🔑 Step-Up Authentication
+
+For high-risk payouts (> $100):
+
+- Requires additional verification (MFA simulation)
+- Prevents blind execution
+
+---
+
+### 📊 Audit Logging
+
+Every action is recorded:
+
+```
+TIMESTAMP | USER | ACTION | AMOUNT | RECEIVER | RISK | STATUS
 ```
 
-## Examples
+✅ Transparency
+✅ Traceability
+✅ Debugging
 
-### Creating a Payouts
-This code created a Payout and prints the batch_id for the Payout.
-#### Code:
-```python
-from paypalpayoutssdk.payouts import PayoutsPostRequest
-from paypalhttp import HttpError
+---
 
-# Construct a request object and set desired parameters
-# Here, PayoutsPostRequest() creates a POST request to /v1/payments/payouts
-body = {
-    "sender_batch_header": {
-        "recipient_type": "EMAIL",
-        "email_message": "SDK payouts test txn",
-        "note": "Enjoy your Payout!!",
-        "sender_batch_id": "Test_SDK_1",
-        "email_subject": "This is a test transaction from SDK"
-    },
-    "items": [{
-        "note": "Your 1$ Payout!",
-        "amount": {
-            "currency": "USD",
-            "value": "1.00"
-        },
-        "receiver": "payout-sdk-1@paypal.com",
-        "sender_item_id": "Test_txn_1"
-    }, {
-        "note": "Your 1$ Payout!",
-        "amount": {
-            "currency": "USD",
-            "value": "1.00"
-        },
-        "receiver": "payout-sdk-2@paypal.com",
-        "sender_item_id": "Test_txn_2"
-    }, {
-        "note": "Your 1$ Payout!",
-        "amount": {
-            "currency": "USD",
-            "value": "1.00"
-        },
-        "receiver": "payout-sdk-3@paypal.com",
-        "sender_item_id": "Test_txn_3"
-    }, {
-        "note": "Your 1$ Payout!",
-        "amount": {
-            "currency": "USD",
-            "value": "1.00"
-        },
-        "receiver": "payout-sdk-4@paypal.com",
-        "sender_item_id": "Test_txn_4"
-    }, {
-        "note": "Your 1$ Payout!",
-        "amount": {
-            "currency": "USD",
-            "value": "1.00"
-        },
-        "receiver": "payout-sdk-5@paypal.com",
-        "sender_item_id": "Test_txn_5"
-    }]
+### 🖥️ Frontend Dashboard
+
+- User profile display
+- Permission visibility
+- Natural language input
+- Risk indicator
+- Execution result panel
+- Audit log viewer
+
+---
+
+## 🏗️ Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Frontend                              │
+│                  (Auth0 SPA + Dashboard)                     │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                     Auth0 Cloud                              │
+│              (Authentication + JWT Issuance)                 │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    FastAPI Backend                           │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐    │
+│  │  AI Agent    │  │ Risk Engine  │  │ Auth Module  │    │
+│  │  (Parser)    │  │ (Classifier) │  │ (JWT Valid)  │    │
+│  └──────────────┘  └──────────────┘  └──────────────┘    │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐    │
+│  │   MFA Auth   │  │   Payout     │  │ Audit Logger │    │
+│  │   (Step-up)  │  │   Service    │  │              │    │
+│  └──────────────┘  └──────────────┘  └──────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🔄 Execution Flow
+
+1. User logs in via **Auth0**
+2. JWT token issued with `execute:payout` scope
+3. User enters payout command (e.g., "Send $50 to john@email.com")
+4. **AI Agent** parses intent and extracts parameters
+5. **Risk Engine** evaluates action
+6. If HIGH risk → **Step-up authentication** required
+7. **Backend** validates token + scope
+8. Action executed or blocked
+9. All actions **Logged for audit**
+
+---
+
+## 🧪 Example
+
+**Input:**
+
+```
+Send $120 to test@email.com
+```
+
+**System Behavior:**
+
+| Step    | Result                      |
+|---------|----------------------------|
+| Intent  | Detected: payout           |
+| Amount  | $120                       |
+| Risk    | HIGH (> $100)              |
+| MFA     | Required                   |
+| Final   | PENDING_APPROVAL           |
+
+---
+
+## 🔐 Auth0 Configuration
+
+**Application Settings:**
+- Domain: `dev-0n8uewx213qiqko8.us.auth0.com`
+- Client ID: `72QdUvn3C11H6ja7wyyKcMyDk3wxHT6P`
+- Audience: `https://auth-agent.joshua`
+
+**Required Scopes:**
+```
+openid profile email execute:payout
+```
+
+**Allowed URLs:**
+- Callback: `http://localhost:5173`
+- Logout: `http://localhost:5173`
+
+---
+
+## ⚙️ Setup Instructions
+
+### Prerequisites
+
+- Node.js 18+
+- Python 3.10+
+- npm or yarn
+- Auth0 account
+
+### 🔹 Backend
+
+```bash
+# Navigate to project
+cd Payouts-Python-SDK
+
+# Install dependencies
+pip install fastapi uvicorn python-jose requests pydantic
+
+# Run server
+python -m uvicorn main:app --reload --port 8000
+```
+
+### 🔹 Frontend
+
+```bash
+# Navigate to frontend
+cd Payouts-Python-SDK/frontend
+
+# Install dependencies
+npm install
+
+# Run development server
+npm run dev
+```
+
+### 🔹 Environment Variables (Optional)
+
+```bash
+export PAYPAL_CLIENT_ID=your_paypal_client_id
+export PAYPAL_CLIENT_SECRET=your_paypal_client_secret
+```
+
+---
+
+## 📡 API Endpoints
+
+### POST `/payout`
+
+Execute payout action with JWT validation.
+
+**Headers:**
+```
+Authorization: Bearer <jwt_token>
+```
+
+**Body:**
+```json
+{
+  "user_input": "Send $50 to john@email.com",
+  "user_role": "admin"
 }
-
-request = PayoutsPostRequest()
-request.request_body(body)
-
-try:
-    # Call API with your client and get a response for your call
-    response = client.execute(request)
-    # If call returns body in response, you can get the deserialized version from the result attribute of the response
-    batch_id = response.result.batch_header.payout_batch_id
-    print batch_id        
-except IOError as ioe:
-    print ioe
-    if isinstance(ioe, HttpError):
-        # Something went wrong server-side
-        print ioe.status_code
 ```
 
-### Handle API Failure
-This will create a Payout with validation failure to showcase how to parse the failed response entity. Refer samples for more scenarios
-#### Code:
-```python
-from paypalpayoutssdk.payouts import PayoutsPostRequest
-from paypalhttp import HttpError
-from paypalhttp.encoder import Encoder
-from paypalhttp.serializers.json_serializer import Json
-
-# Construct a request object and set desired parameters
-# Here, PayoutsPostRequest() creates a POST request to /v1/payments/payouts
-body = {
-    "sender_batch_header": {
-        "recipient_type": "EMAIL",
-        "email_message": "SDK payouts test txn",
-        "note": "Enjoy your Payout!!",
-        "sender_batch_id": "Test_SDK_1",
-        "email_subject": "This is a test transaction from SDK"
-    },
-    "items": [{
-        "note": "Your 1$ Payout!",
-        "amount": {
-            "currency": "USD",
-            "value": "1.0.0"
-        },
-        "receiver": "payout-sdk-1@paypal.com",
-        "sender_item_id": "Test_txn_1"
-    }, {
-        "note": "Your 1$ Payout!",
-        "amount": {
-            "currency": "USD",
-            "value": "1.0.0"
-        },
-        "receiver": "payout-sdk-2@paypal.com",
-        "sender_item_id": "Test_txn_2"
-    }, {
-        "note": "Your 1$ Payout!",
-        "amount": {
-            "currency": "USD",
-            "value": "1.0.0"
-        },
-        "receiver": "payout-sdk-3@paypal.com",
-        "sender_item_id": "Test_txn_3"
-    }, {
-        "note": "Your 1$ Payout!",
-        "amount": {
-            "currency": "USD",
-            "value": "1.0.0"
-        },
-        "receiver": "payout-sdk-4@paypal.com",
-        "sender_item_id": "Test_txn_4"
-    }, {
-        "note": "Your 1$ Payout!",
-        "amount": {
-            "currency": "USD",
-            "value": "1.0.0"
-        },
-        "receiver": "payout-sdk-5@paypal.com",
-        "sender_item_id": "Test_txn_5"
-    }]
+**Response:**
+```json
+{
+  "message": "You sent $50 to john@email.com",
+  "risk_level": "LOW",
+  "requires_approval": false,
+  "status": "SUCCESS"
 }
-
-request = PayoutsPostRequest()
-request.request_body(body)
-
-try:
-    # Call API with your client and get a response for your call
-    response = client.execute(request)
-    # If call returns body in response, you can get the deserialized version from the result attribute of the response
-    batch_id = response.result.batch_header.payout_batch_id
-    print batch_id
-    
-except HttpError as httpe:
-        # Handle server side API failure
-        encoder = Encoder([Json()])
-        error = encoder.deserialize_response(httpe.message, httpe.headers)
-        print("Error: " + error["name"])
-        print("Error message: " + error["message"])
-        print("Information link: " + error["information_link"])
-        print("Debug id: " + error["debug_id"])
-        print("Details: ")
-        for detail in error["details"]:
-            print("Error location: " + detail["location"])
-            print("Error field: " + detail["field"])
-            print("Error issue: " + detail["issue"])
-
-except IOError as ioe:
-    #Handle cient side connection failures
-    print(ioe.message)
 ```
 
-### Retrieve a Payout Batch
-Pass the batch_id from the previous sample to retrieve Payouts batch details
+### GET `/logs`
 
-#### Code:
-```python
-from paypalpayoutssdk.payouts import PayoutsGetRequest
-# Here, PayoutsGetRequest() creates a GET request to /v1/payments/payouts/<batch-id>
-request = PayoutsGetRequest("PAYOUT-BATCH-ID")
+Fetch recent audit logs.
 
-try:
-    # Call API with your client and get a response for your call
-    response = client.execute(request)
-
-    # If call returns body in response, you can get the deserialized version from the result attribute of the response
-    batch_status = response.result.batch_header.batch_status
-    print batch_status
-except IOError as ioe:
-    if isinstance(ioe, HttpError):
-        # Something went wrong server-side
-        print ioe.status_code
-        print ioe.headers
-	print ioe
-    else:
-        # Something went wrong client side
-        print ioe
+**Response:**
+```json
+[
+  {
+    "timestamp": "2024-01-15T10:30:00",
+    "user": "user@email.com",
+    "action": "PAYOUT_EXECUTED",
+    "amount": "50",
+    "receiver": "john@email.com",
+    "risk": "LOW",
+    "status": "SUCCESS"
+  }
+]
 ```
 
-## Running tests
+### GET `/health`
 
-To run integration tests using your client id and secret, clone this repository and run the following command:
-```sh
-$ pip install nose # if not already installed
-$ PAYPAL_CLIENT_ID=your_client_id PAYPAL_CLIENT_SECRET=your_client_secret nosetests --exe
+Health check endpoint.
+
+---
+
+## 🧠 Why This Matters
+
+This project demonstrates:
+
+- How **AI agents can operate safely** with proper controls
+- How **permissions must govern automation**
+- How **financial systems require layered security**
+- The **Token Vault pattern** for secure token handling
+- **RBAC enforcement** at the API level
+
+---
+
+## 🚀 Future Improvements
+
+- [ ] Real PayPal SDK integration
+- [ ] Real MFA (OTP / Authenticator / Biometrics)
+- [ ] Policy-based access control (ABAC)
+- [ ] Multi-agent orchestration
+- [ ] Dashboard analytics
+- [ ] Transaction signing with hardware wallets
+- [ ] Rate limiting and abuse prevention
+
+---
+
+## 📁 Project Structure
+
+```
+Payouts-Python-SDK/
+├── frontend/
+│   └── index.html          # Single-page dashboard UI
+├── main.py                  # FastAPI backend with JWT validation
+├── payout_service.py        # AI Agent, Risk Engine, MFA
+├── audit.log               # Audit trail (generated)
+├── payout.log              # Payout logs (generated)
+└── README.md               # This file
 ```
 
-## Samples
+---
 
-You can start off by trying out [Payouts Samples](samples/run_all.py)
+## 🔒 Security Best Practices Implemented
 
-To try out different samples head to [this link](samples)
+1. **Token Vault Pattern** - Tokens stored in memory only, never localStorage
+2. **JWT Verification** - Full signature validation using Auth0 JWKS
+3. **RBAC Enforcement** - Scope checked before any action
+4. **Risk-Based Controls** - Automatic escalation for high-value transactions
+5. **Audit Logging** - Complete trail of all actions
+6. **Input Sanitization** - User input cleaned before processing
 
-Note: Update the `paypal_client.py` with your sandbox client credentials or pass your client credentials as environment variable whie executing the samples.
+---
 
+## 👨‍💻 Author
 
-## License
-Code released under [SDK LICENSE](LICENSE)
+**Joshua Premkumar**
+AI + Security + Systems
+
+---
+
+## ⭐ Final Thought
+
+> AI agents shouldn't just be powerful —
+> they should be **accountable, secure, and controllable**.
+
+---
+
+⭐ If you found this useful, give it a star!
